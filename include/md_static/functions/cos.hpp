@@ -7,7 +7,7 @@
 #include "./md_static_array_utility.hpp"
 
 template <typename T> Array<T> Utils::cos(const Array<T> &values) {
-  return Utils::map<T>(values, [](const T &value) { return ::cos(value); });
+  return Utils::map<T>(values, ::cos);
 }
 
 template <typename T> Array<T> Utils::cos(const ArraySlice<T> &values) {

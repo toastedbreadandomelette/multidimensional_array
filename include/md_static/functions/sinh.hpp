@@ -7,7 +7,7 @@
 #include "./md_static_array_utility.hpp"
 
 template <typename T> Array<f64> Utils::sinh(const Array<T> &values) {
-  return Utils::map<T>(values, [](const T &value) { return ::sinh(value); });
+  return Utils::map<T>(values, ::sinh);
 }
 
 template <typename T> Array<f64> Utils::sinh(const ArraySlice<T> &values) {

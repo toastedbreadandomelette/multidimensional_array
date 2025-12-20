@@ -6,7 +6,7 @@
 #include "./md_static_array_utility.hpp"
 
 template <typename T> Array<T> Utils::floor(const Array<T> &array) {
-  return Utils::map<T>(array, [](const T value) { return ::floor(value); });
+  return Utils::map<T>(array, ::floor);
 }
 
 template <typename T> Array<T> Utils::floor(const ArraySlice<T> &values) {

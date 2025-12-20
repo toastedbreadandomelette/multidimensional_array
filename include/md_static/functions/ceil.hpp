@@ -6,7 +6,7 @@
 #include "./md_static_array_utility.hpp"
 
 template <typename T> Array<T> Utils::ceil(const Array<T> &ndarray) {
-  return Utils::map<T>(ndarray, [](const T value) { return ::ceil(value); });
+  return Utils::map<T>(ndarray, ::ceil);
 }
 
 template <typename T> Array<T> Utils::ceil(const ArraySlice<T> &values) {

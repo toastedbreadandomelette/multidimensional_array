@@ -7,8 +7,7 @@
 #include "./md_static_array_utility.hpp"
 
 template <typename T> Array<double> Utils::reciprocal(const Array<T> &values) {
-  return Utils::map<T>(values,
-                       [](const T &value) { return 1 / (value * 1.0); });
+  return Utils::map<T>(values, [](T value) { return 1 / (value * 1.0); });
 }
 
 template <typename T>

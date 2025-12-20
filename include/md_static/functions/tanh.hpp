@@ -7,7 +7,7 @@
 #include "./md_static_array_utility.hpp"
 
 template <typename T> Array<f64> Utils::tanh(const Array<T> &values) {
-  return Utils::map<T>(values, [](const T &value) { return ::tanh(value); });
+  return Utils::map<T>(values, ::tanh);
 }
 
 template <typename T> Array<f64> Utils::tanh(const ArraySlice<T> &values) {

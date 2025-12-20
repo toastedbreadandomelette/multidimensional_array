@@ -14,6 +14,7 @@ MdStaticArray<T>::add_internal_(const MdStaticArray<T1> &other) const {
   if (!is_same_shape(other)) {
     throw std::runtime_error("Dimensions do not match.");
   }
+
   MdStaticArray<T2> result(size);
   result.init_shape(shape, shp_size);
   if (::s_thread_count == 1 || get_size() <= s_threshold_size) {

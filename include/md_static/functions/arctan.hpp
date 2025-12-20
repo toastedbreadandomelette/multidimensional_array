@@ -7,7 +7,7 @@
 #include "./md_static_array_utility.hpp"
 
 template <typename T> Array<T> Utils::arctan(const Array<T> &values) {
-  return Utils::map<T>(values, [](const T &value) { return ::atan(value); });
+  return Utils::map<T>(values, ::atan);
 }
 
 template <typename T> Array<T> Utils::arctan(const ArraySlice<T> &values) {

@@ -7,7 +7,7 @@
 #include "./md_static_array_utility.hpp"
 
 template <typename T> Array<T> Utils::tan(const Array<T> &values) {
-  return Utils::map<T>(values, [](const T &value) { return ::tan(value); });
+  return Utils::map<T>(values, ::tan);
 }
 
 template <typename T> Array<T> Utils::tan(const ArraySlice<T> &values) {

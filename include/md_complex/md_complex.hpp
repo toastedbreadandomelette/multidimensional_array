@@ -225,28 +225,28 @@ template <typename T> inline constexpr Complex<T> abs(const Complex<T> &other) {
 
 template <typename T, typename T1,
           class = typename std::enable_if<is_native<T1>::value>::type>
-inline constexpr Complex<T> operator+(const T1         &other,
+inline constexpr Complex<T> operator+(const T1 &other,
                                       const Complex<T> &first) {
   return Complex<T>(other + first.real, first.img);
 }
 
 template <typename T, typename T1,
           class = typename std::enable_if<is_native<T1>::value>::type>
-inline constexpr Complex<T> operator-(const T1         &other,
+inline constexpr Complex<T> operator-(const T1 &other,
                                       const Complex<T> &first) {
   return Complex<T>(other - first.real, -first.img);
 }
 
 template <typename T, typename T1,
           class = typename std::enable_if<is_native<T1>::value>::type>
-inline constexpr Complex<T> operator*(const T1         &other,
+inline constexpr Complex<T> operator*(const T1 &other,
                                       const Complex<T> &first) {
   return Complex<T>(first.real * other, first.img * other);
 }
 
 template <typename T, typename T1,
           class = typename std::enable_if<is_native<T1>::value>::type>
-inline constexpr Complex<T> operator/(const T1         &other,
+inline constexpr Complex<T> operator/(const T1 &other,
                                       const Complex<T> &first) {
   const auto sq_abs = first.real * first.real + first.img * first.img;
   return Complex<T>((other * first.real) / sq_abs,
@@ -254,17 +254,11 @@ inline constexpr Complex<T> operator/(const T1         &other,
 }
 
 inline constexpr Complex<f128> operator"" _i(f128 img) {
-  Complex<f128> c;
-  c.real = 0;
-  c.img = img;
-  return c;
+  return Complex<f128>{0, img};
 }
 
 inline constexpr Complex<u64> operator"" _i(u64 img) {
-  Complex<u64> c;
-  c.real = 0;
-  c.img = img;
-  return c;
+  return Complex<u64>{0, img};
 }
 
 using cdouble = Complex<f64>;
@@ -284,16 +278,16 @@ using cint8 = Complex<i8>;
 template <> struct std::is_fundamental<cdouble> : std::true_type {};
 template <> struct std::is_fundamental<clongdouble> : std::true_type {};
 
-typedef cdouble     c64;
+typedef cdouble c64;
 typedef clongdouble c128;
-typedef cfloat      c32;
-typedef cint8       ci8;
-typedef cint16      ci16;
-typedef cint32      ci32;
-typedef cint64      ci64;
-typedef cuint8      cu8;
-typedef cuint16     cu16;
-typedef cuint32     cu32;
-typedef cuint64     cu64;
+typedef cfloat c32;
+typedef cint8 ci8;
+typedef cint16 ci16;
+typedef cint32 ci32;
+typedef cint64 ci64;
+typedef cuint8 cu8;
+typedef cuint16 cu16;
+typedef cuint32 cu32;
+typedef cuint64 cu64;
 
 #endif

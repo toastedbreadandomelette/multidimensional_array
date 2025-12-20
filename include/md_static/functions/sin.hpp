@@ -7,7 +7,7 @@
 #include "./md_static_array_utility.hpp"
 
 template <typename T> Array<T> Utils::sin(const Array<T> &values) {
-  return Utils::map<T>(values, [](const T &value) { return ::sin(value); });
+  return Utils::map<T>(values, ::sin);
 }
 
 template <typename T> Array<T> Utils::sin(const ArraySlice<T> &values) {

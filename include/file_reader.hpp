@@ -11,6 +11,8 @@
 #include <unistd.h>
 #endif
 
+#include "./utility/math.hpp"
+
 struct FileReader {
   char *buffer;
   usize size;

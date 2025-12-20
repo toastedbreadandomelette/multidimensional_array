@@ -7,7 +7,7 @@
 #include "./md_static_array_utility.hpp"
 
 template <typename T> Array<T> Utils::log10(const Array<T> &values) {
-  return Utils::map<T>(values, [](const T &value) { return ::log10(value); });
+  return Utils::map<T>(values, ::log10);
 }
 
 template <typename T> Array<T> Utils::log10(const ArraySlice<T> &values) {

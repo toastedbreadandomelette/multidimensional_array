@@ -19,10 +19,10 @@ Array<T> Manip::mat_diag(const Array<T> &matrix, const usize offset) {
   const usize overall_size = std::min(min_row - offset, usize(0));
 
   Array<T> result(overall_size);
+  usize index = offset, result_index = 0, incr = cols + 1;
 
-  for (usize index = offset, res_index = 0; res_index < result.get_size();
-       index += (cols + 1), ++res_index) {
-    result.array_[res_index] = matrix.array_[index];
+  for (; result_index < result.get_size(); index += incr, ++result_index) {
+    result.array_[result_index] = matrix.array_[index];
   }
 
   return result;

@@ -138,7 +138,7 @@ void dft_subarray_inplace(c64 *array, i32 start, i32 end) {
   c64 dest[n];
   c64x2 accumulator = C64x2::zero();
 
-  i32 rem = (end - start) & 7;
+  usize rem = (end - start) & 7;
 
   for (usize i = start; i < (end - rem); i += 8) {
     c64x2 acc = C64x2::fromptr(array + i);
@@ -154,7 +154,7 @@ void dft_subarray_inplace(c64 *array, i32 start, i32 end) {
     accumulator = C64x2::add(accumulator, acc);
   }
 
-  for (i32 i = (end - rem); i < end; ++i) {
+  for (usize i = (end - rem); i < end; ++i) {
     dest[0] += array[i];
   }
 

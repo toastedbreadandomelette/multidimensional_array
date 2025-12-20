@@ -108,6 +108,49 @@ constexpr inline usize reverse_bits(const usize n, const usize bit_size = 64) {
   return (rn >> (64 - bit_size));
 }
 
+constexpr inline usize get_trailing_zeroes(usize n) {
+  size_t count = 0;
+  if ((n & 0xFF'FF'FF'FF) == 0) {
+    count += 32;
+    n >>= 32;
+  }
+
+  if ((n & 0xFF'FF) == 0) {
+    count += 16;
+    n >>= 16;
+  }
+
+  if ((n & 0xFF) == 0) {
+    count += 8;
+    n >>= 8;
+  }
+
+  if ((n & 0xF) == 0) {
+    count += 4;
+    n >>= 4;
+  }
+
+  if ((n & 0x03) == 0) {
+    count += 2;
+    n >>= 2;
+  }
+
+  return count + (n & 0x01);
+}
+
+constexpr inline usize get_leading_zeroes(usize n) {
+  if (n == 0) {
+    return 64;
+  }
+  n |= n >> 1;
+  n |= n >> 2;
+  n |= n >> 4;
+  n |= n >> 8;
+  n |= n >> 16;
+  n |= n >> 32;
+  return n;
+}
+
 /**
  * @brief Reverse at max 32-bits of a 32 bit number
  * @param n unsigned number

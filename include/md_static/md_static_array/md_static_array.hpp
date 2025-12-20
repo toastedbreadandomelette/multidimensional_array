@@ -11,7 +11,7 @@
 #include "../../utility/alloc.hpp"
 #include "./md_type_inference.hpp"
 
-// Todo: Create a thread pool.
+// TODO: Create a thread pool.
 static usize s_threshold_size = 10000000;
 static u8 s_thread_count = 16;
 

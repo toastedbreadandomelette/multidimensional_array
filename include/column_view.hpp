@@ -188,11 +188,10 @@ MdStaticArray<T> ColView::st_map_mt(
   const uint8_t t_but_one = ColView::total_threads - 1;
 
   for (i32 i = 0; i < t_but_one; ++i) {
-    thread_pool.emplace_back(
-        std::thread(mp_internal, block * i, block * (i + 1)));
+    thread_pool.emplace_back(mp_internal, block * i, block * (i + 1));
   }
 
-  thread_pool.emplace_back(std::thread(mp_internal, block * t_but_one, size));
+  thread_pool.emplace_back(mp_internal, block * t_but_one, size);
 
   for (auto &thrd : thread_pool) {
     thrd.join();
@@ -226,11 +225,10 @@ template <typename T> Array<T> ColView::st_map_mt() {
   const u8 t_but_one = ColView::total_threads - 1;
 
   for (i32 i = 0; i < t_but_one; ++i) {
-    thread_pool.emplace_back(
-        std::thread(mp_internal, block * i, block * (i + 1)));
+    thread_pool.emplace_back(mp_internal, block * i, block * (i + 1));
   }
 
-  thread_pool.emplace_back(std::thread(mp_internal, block * t_but_one, size));
+  thread_pool.emplace_back(mp_internal, block * t_but_one, size);
 
   for (auto &thrd : thread_pool) {
     thrd.join();

@@ -21,7 +21,7 @@ typedef struct Err {
 /// @brief Variant of a type (only works on C++17 and above, use flag
 /// `-std=c++17`)
 /// @todo perform basic add, subtract operation
-typedef std::variant<i64, u64, f64, std::string, None> Cell;
+using cell = std::variant<i64, u64, f64, std::string, None>;
 
 // Error enum to display the error messages
 enum Error { END, UNEXPECTED_TOKEN, INVALID_OPERATION };
