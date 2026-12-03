@@ -48,6 +48,7 @@ template <typename T> Array<c64> FFT::fft_int(const Array<T> &other) {
     }
 
     if (i > 1) {
+      // Array<c64> intermediate(i);
       for (usize index = 0; index < n; index += i) {
         dft_subarray_inplace(input.array_, index, index + i);
       }
@@ -68,7 +69,6 @@ template <typename T> Array<c64> FFT::fft_int(const Axis<T> &other) {
     for (usize index = 0; index < n; ++index) {
       input.array_[index] = other[index];
     }
-    // return __dft_ret_internal(input, 0, n);
     dft_subarray_inplace(input.array_, 0, n);
     return input;
   } else {

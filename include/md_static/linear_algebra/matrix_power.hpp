@@ -6,6 +6,7 @@
 #include "./mat_multiply.hpp"
 #include "./md_linear_algebra.hpp"
 
+// Find a clever way to create a space for matrix multiplication.
 template <typename T, class T1>
 Array<T> Linalg::matrix_power(const Array<T> &matrix, usize power) {
   if (matrix.get_shape_size() != 2) {

@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <iostream>
+#include <string.h>
 #include <thread>
 #include <vector>
 
@@ -65,19 +66,17 @@ template <typename T> class MdStaticArray {
    * @brief create a temporary ArraySlice for MdStaticArray::ArraySlice.
    * This will not accessible to user.
    */
-  MdStaticArray(const MdStaticArray<T> &other, const usize offset,
-                const u16 shp_offset)
+  MdStaticArray(const MdStaticArray<T> &other, const size_t offset,
+                const uint16_t shape_offset)
       : shape(nullptr), skip_vec(nullptr) {
     array_ = &other.array_[offset];
-    shape = &other.shape[shp_offset];
-    skip_vec = &other.skip_vec[shp_offset];
-    shp_size = other.shp_size - shp_offset;
+    shape = &other.shape[shape_offset];
+    skip_vec = &other.skip_vec[shape_offset];
+    shp_size = other.shp_size - shape_offset;
     size_ = other.size_;
 
-    usize index = 0;
-
-    while (index < shp_offset) {
-      size_ /= other.shape[index++];
+    for (size_t i = 0; i < shape_offset; ++i) {
+      size_ /= other.shape[i];
     }
 
     dont_free = true;
@@ -114,26 +113,24 @@ public:
     } else {
       array_ = new T[size];
     }
-
     size_ = size;
   }
 
-  explicit MdStaticArray(const usize size) : shape(nullptr), skip_vec(nullptr) {
+  explicit MdStaticArray(const size_t size)
+      : shape(nullptr), skip_vec(nullptr) {
     init_array(size);
     init_shape(size);
   }
 
-  MdStaticArray(const usize size, const T &value)
+  MdStaticArray(const size_t size, const T &value)
       : shape(nullptr), skip_vec(nullptr) {
     init_array(size);
     init_shape(size);
 
-    for (usize index = 0; index < size; ++index) {
-      array_[index] = value;
-    }
+    m_fill(array_, value, size);
   }
 
-  MdStaticArray(const std::vector<usize> &_shape, const T &value)
+  MdStaticArray(const std::vector<size_t> &_shape, const T &value)
       : shape(nullptr), skip_vec(nullptr) {
     usize overall_size = 1;
 
@@ -143,10 +140,7 @@ public:
 
     init_array(overall_size);
     init_shape(_shape.data(), _shape.size());
-
-    for (usize index = 0; index < size_; ++index) {
-      array_[index] = value;
-    }
+    m_fill(array_, value, overall_size);
   }
 
   MdStaticArray() : shape(nullptr), skip_vec(nullptr) { array_ = nullptr; }
@@ -156,10 +150,7 @@ public:
     size_ = other.size();
     init_array(size_);
     init_shape(size_);
-
-    for (usize index = 0; index < size_; ++index) {
-      array_[index] = other[index];
-    }
+    memcpy(array_, other.data(), sizeof(T) * size_);
   }
 
   MdStaticArray(const MdStaticArray &other)
@@ -167,10 +158,7 @@ public:
     init_array(other.get_size());
     const auto shp = other.get_shape();
     init_shape(shp, other.shp_size);
-
-    for (usize index = 0; index < size_; ++index) {
-      array_[index] = other.array_[index];
-    }
+    memcpy(array_, other.data(), sizeof(T) * size_);
   }
 
   MdStaticArray(MdStaticArray<T> &&other) {
@@ -336,15 +324,12 @@ public:
    */
   template <typename T1>
   bool is_same_shape(const MdStaticArray<T1> &other) const {
-    if (shp_size != other.shp_size) {
+    if (get_shape_size() != other.get_shape_size() ||
+        get_size() != other.get_size()) {
       return false;
     }
 
-    if (get_size() != other.get_size()) {
-      return false;
-    }
-
-    for (usize index = 0; index < shp_size; ++index) {
+    for (size_t index = 0; index < get_shape_size(); ++index) {
       if (shape[index] != other.shape[index]) {
         return false;
       }
@@ -1337,8 +1322,8 @@ inline MdStaticArray<T> operator-(const MdStaticArray<T> &first) {
 template <typename T>
 MdStaticArray<T> &MdStaticArray<T>::operator=(const ArraySlice<T> &other) {
   init_array(other.size);
-  init_shape(&other.array_reference_->shape[other.shp_offset],
-             other.array_reference_->shp_size - other.shp_offset);
+  init_shape(&other.array_reference_->shape[other.shape_offset],
+             other.array_reference_->shp_size - other.shape_offset);
 
   for (usize index = 0; index < size_; ++index) {
     array_[index] = other.array_reference_->array_[other.offset + index];
@@ -1352,8 +1337,8 @@ MdStaticArray<T>::MdStaticArray(const ArraySlice<T> &other)
     : shape(nullptr), skip_vec(nullptr) {
   size_ = other.size;
   init_array(size_);
-  init_shape(&other.array_reference_->shape[other.shp_offset],
-             other.array_reference_->shp_size - other.shp_offset);
+  init_shape(&other.array_reference_->shape[other.shape_offset],
+             other.array_reference_->shp_size - other.shape_offset);
 
   for (usize index = 0; index < size_; ++index) {
     array_[index] = other.array_reference_->array_[other.offset + index];
@@ -1381,7 +1366,7 @@ inline T1 &operator-=(T1 &other, const ArraySlice<T2> &first) {
         std::to_string(first.get_size()));
   }
 
-  other -= first.array_reference_->array_[first.shp_offset];
+  other -= first.array_reference_->array_[first.shape_offset];
   return other;
 }
 
@@ -1490,13 +1475,14 @@ inline T1 &operator^=(T1 &other, const ArraySlice<T2> &first) {
 }
 
 template <typename T>
-__always_inline Axis<T> MdStaticArray<T>::get_axis_reference(const usize axis) {
+__always_inline Axis<T>
+MdStaticArray<T>::get_axis_reference(const size_t axis) {
   return Axis<T>(*this, axis);
 }
 
 template <typename T>
 __always_inline Axis<T>
-MdStaticArray<T>::get_nth_axis_reference(const usize axis, const usize n) {
+MdStaticArray<T>::get_nth_axis_reference(const size_t axis, const size_t n) {
   return Axis<T>(*this, axis, n);
 }
 

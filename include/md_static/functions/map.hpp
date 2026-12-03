@@ -6,41 +6,40 @@
 template <typename T>
 Array<T> Utils::map(const Array<T> &values,
                     const fn<T(const T &)> &function_exec) {
-  const usize size = values.get_size();
+  const size_t size = values.get_size();
+  const size_t shape_size = values.get_shape_size();
 
-  std::vector<usize> shp;
-  for (usize index = 0; index < values.get_shape_size(); ++index) {
-    shp.emplace_back(values.shape[index]);
-  }
+  std::vector<size_t> shape(values.shape, values.shape + shape_size);
+  Array<T> result(shape, 0);
 
-  Array<T> result(shp, 0);
-
-  const u8 thread_count = ::s_thread_count;
-  const usize threshold_size = ::s_threshold_size;
+  const size_t thread_count = ::s_thread_count;
+  const size_t threshold_size = ::s_threshold_size;
 
   if (thread_count == 1 || size <= threshold_size) {
-    for (usize index = 0; index < size; ++index) {
+    for (size_t index = 0; index < size; ++index) {
       result.array_[index] = function_exec(values.array_[index]);
     }
   } else {
-    std::vector<std::thread> st;
-    st.reserve(thread_count);
-    auto _add_int = [&result, &values, &function_exec](const usize start,
-                                                       const usize end) {
+    std::function<void(size_t, size_t)> map_fn;
+    std::vector<std::thread> threads;
+    threads.reserve(thread_count);
+
+    map_fn = [&result, &function_exec, &values](size_t start, size_t end) {
       for (usize index = start; index < end; ++index) {
         result.array_[index] = function_exec(values.array_[index]);
       }
     };
 
-    const usize block = size / thread_count;
-    const u8 thread_but_one = thread_count - 1;
-    for (i32 i = 0; i < thread_but_one; ++i) {
-      st.emplace_back(std::thread(_add_int, block * i, block * (i + 1)));
+    const size_t block = size / thread_count;
+    const size_t thread_but_one = thread_count - 1;
+
+    for (size_t i = 0; i < thread_but_one; ++i) {
+      threads.emplace_back(std::thread(map_fn, block * i, block * (i + 1)));
     }
 
-    st.emplace_back(std::thread(_add_int, block * thread_but_one, size));
+    threads.emplace_back(std::thread(map_fn, block * thread_but_one, size));
 
-    for (auto &th : st) {
+    for (std::thread &th : threads) {
       th.join();
     }
   }

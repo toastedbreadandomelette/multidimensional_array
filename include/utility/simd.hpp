@@ -105,6 +105,7 @@ public:
 
   __always_inline __m256d get() { return internal; }
 
+  // Default
   static __always_inline f64x4 def() { return _mm256_set1_pd(0.0); }
 
   __always_inline void copy_to(f64 *ptr) { _mm256_storeu_pd(ptr, internal); }

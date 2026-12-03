@@ -4,76 +4,58 @@
 #include "./include/md_complex/md_complex.hpp"
 #include "./include/md_static/array_manipulation.hpp"
 #include "./include/md_static/fft.hpp"
+#include "./include/md_static/fft/fft/c64.hpp"
+#include "./include/md_static/fft/fft/dft.hpp"
 #include "./include/md_static/functions.hpp"
 #include "./include/md_static/functions/md_static_array_utility.hpp"
 #include "./include/md_static/linear_algebra.hpp"
 #include "./include/md_static/md_static_array/md_static_array.hpp"
 #include "./include/md_static/signal.hpp"
 
-int main(i32 argc, const char **argv) {
-    // MdStaticArray<double>::set_threshold_size(1000);
-    constexpr usize sz = 1024;
-    // MdStaticArray<double>::set_thread_count(1);
-    // Array<f64> c({sz}, 0);
-    // Array<i64> a({sz, sz}, 0);
-    // Array<i64> b({sz, sz}, 0);
-    Array<f64> c({sz, sz}, 0);
-    Array<f64> d({sz, sz}, 0);
-    for (usize i = 0; i < sz; ++i) {
-        // a[i] = Utils::range<i64>(i * sz, i * sz + sz);
-        // b[i] = Utils::range<i64>(i * sz, i * sz + sz);
-        c[i] = Utils::range<i64>(i * sz, i * sz + sz);
-        d[i] = Utils::range<i64>(i * sz, i * sz + sz);
-    }
-    // c = Utils::range<f64>(sz);
-    // d = Utils::range<f64>(sz / 2);
+void display(c64 *value, size_t n) {
+  for (size_t index = 0; index < n; ++index) {
+    std::cout << value[index] << ' ';
+  }
+  std::cout << '\n';
+}
 
-    // std::cout << c.get_size() << '\n';
+int main() {
+  size_t n = 256;
+  Array<double> c({n});
 
+  for (size_t index = 0; index < n; ++index) {
+    c.array_[index] = index;
+  }
+  Array<c64> f;
+  {
     auto start = std::chrono::system_clock::now();
-    // auto ans = FFT::fft<f64>(c);
-    // // auto ans = Signal::convolve1d<f64>(c, d);
-    // auto ans1 = Linalg::mat_multiply<i64>(a, b);
-    auto ans = Linalg::mat_multiply<f64>(c, d, 12);
-
-    // for (auto t : iter) {
-    //     std::cout << t << ' ';
-    // }
+    f = FFT::fft(c);
     auto end = std::chrono::system_clock::now();
-
     std::chrono::duration<f64> time = end - start;
 
-    // std::cout << (Utils::range(10) == 5.5) << '\n';
-    // std::cout << c << "\n\n";
-    // std::cout << ans << '\n';
-    // std::cout << ans1 << '\n';
+    std::cout << "FFT duration is " << time.count() << "s\n";
+  }
+  Array<double> x;
+  {
+    auto start = std::chrono::system_clock::now();
+    x = FFT::ifft<double>(f);
+    auto end = std::chrono::system_clock::now();
+    std::chrono::duration<f64> time = end - start;
 
-    std::cout << "Time: " << time.count() << "s"
-              << " " << std::endl;
+    std::cout << "IFFT duration is " << time.count() << "s\n";
 
-    // c64 *ss = aligned_allocate<c64>(64, sz);
+    // display(f.array_, n);
+  }
+  std::cout << x << '\n';
 
-    // for (i32 i = 0; i < sz; ++i) ss[i] = i;
-    // c64 *dest = aligned_allocate<c64>(64, sz);
+  {
+    auto start = std::chrono::system_clock::now();
+    auto f = Utils::power(c, 2.5);
+    auto end = std::chrono::system_clock::now();
+    std::chrono::duration<f64> time = end - start;
 
-    // start = std::chrono::system_clock::now();
-    // dft_subarray_inplace(ss, 0, sz);
-    // end = std::chrono::system_clock::now();
+    std::cout << "Power duration is " << time.count() << "s\n";
+  }
 
-    // time = end - start;
-
-    // std::cout << "SIMD Time: " << time.count() << "s"
-    //           << " " << std::endl;
-
-    // std::cout << ans << '\n';
-
-    // std::cout << '[';
-    // for (i32 i = 0; i < sz; ++i) {
-    //     std::cout << ss[i];
-    //     if (i < sz - 1) {
-    //         std::cout << ", ";
-    //     }
-    // }
-    // std::cout << ']';
-    return 0;
+  return 0;
 }

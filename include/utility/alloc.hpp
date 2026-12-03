@@ -23,4 +23,16 @@ inline void aligned_free(void *ptr) {
 #endif
 }
 
+template <typename T>
+inline void m_fill(T *ptr, const T value, const size_t len) {
+  if (value == 0 || sizeof(T) == 1) {
+    memset(ptr, value, sizeof(T) * len);
+    return;
+  }
+  // Manually writing values otherwise.
+  for (size_t i = 0; i < len; ++i) {
+    ptr[i] = value;
+  }
+}
+
 #endif

@@ -7,7 +7,7 @@
 #include "./md_static_array_utility.hpp"
 
 template <typename T> Array<T> Utils::abs(const Array<T> &values) {
-  return Utils::map<T>(values, [](const T &value) { return std::abs(value); });
+  return Utils::map<T>(values, abs);
 }
 
 template <typename T> Array<T> Utils::abs(const ArraySlice<T> &values) {
