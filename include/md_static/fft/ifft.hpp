@@ -5,6 +5,7 @@
 #include "../../utility/math.hpp"
 #include "./ifft/c64.hpp"
 #include "./md_fft.hpp"
+#include "./shuffle.hpp"
 
 /**
  * @note Source:

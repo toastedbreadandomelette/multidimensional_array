@@ -2,6 +2,8 @@
 #ifndef _MD_ST_REFERENCE_HPP_
 #define _MD_ST_REFERENCE_HPP_
 
+#include <string.h>
+
 #include "../../md_complex/md_complex.hpp"
 #include "./md_static_array.hpp"
 #include "./md_type_inference.hpp"
@@ -15,23 +17,23 @@ template <typename T> class ArraySlice {
   friend struct FFT;
   friend struct Signal;
 
-  void *operator new(usize size);
+  void *operator new(size_t size);
   const MdStaticArray<T> *array_reference_;
-  usize size;
-  usize offset;
+  size_t size;
+  size_t offset;
   u16 shp_offset;
 
 public:
   ArraySlice() {}
 
-  ArraySlice(const MdStaticArray<T> &other, const usize offst) {
+  ArraySlice(const MdStaticArray<T> &other, const size_t offst) {
     array_reference_ = &other;
     offset = offst;
     size = other.get_size() / other.shape[0];
     shp_offset = 1;
   }
 
-  ArraySlice(const ArraySlice<T> &other, const usize offst) {
+  ArraySlice(const ArraySlice<T> &other, const size_t offst) {
     array_reference_ = other.array_reference_;
     offset = offst;
     shp_offset = other.shp_offset + 1;
@@ -66,11 +68,9 @@ public:
                                std::to_string(value.get_size()));
     }
     // assert shape sizes are equal too
-
-    for (usize i = 0; i < size; ++i) {
+    for (size_t i = 0; i < size; ++i) {
       array_reference_->array_[offset + i] = value.array_[i];
     }
-
     return *this;
   }
 
@@ -79,14 +79,11 @@ public:
       array_reference_->array_[offset] = other;
       return *this;
     }
-
-    for (usize i = 0; i < size; ++i) {
-      array_reference_->array_[offset + i] = other;
-    }
+    m_fill(array_reference_->array[offset], other, size);
     return *this;
   }
 
-  inline ArraySlice operator[](const usize index) const {
+  inline ArraySlice operator[](const size_t index) const {
     if (shp_offset >= array_reference_->shp_size) {
       char c[100];
       sprintf(c, "Expected dimension %d, found %d", shp_offset + 1,
@@ -110,7 +107,7 @@ public:
       op << ot.array_reference_->array_[ot.offset];
     } else if (ot.shp_offset + 1 == ot.array_reference_->shp_size) {
       op << '[';
-      for (usize index = 0, stride = ot.offset;
+      for (size_t index = 0, stride = ot.offset;
            index < ot.array_reference_->shape[ot.shp_offset];
            ++index, stride += ot.array_reference_->skip_vec[ot.shp_offset]) {
         op << ot.array_reference_->array_[stride];
@@ -121,7 +118,7 @@ public:
       op << ']';
     } else {
       op << '[';
-      for (usize index = 0; index < ot.array_reference_->shape[ot.shp_offset];
+      for (size_t index = 0; index < ot.array_reference_->shape[ot.shp_offset];
            ++index) {
         op << ot[index];
         if (index != ot.array_reference_->shape[ot.shp_offset] - 1) {
@@ -638,7 +635,7 @@ public:
     return *this;
   }
 
-  constexpr inline usize get_size() const { return size; }
+  constexpr inline size_t get_size() const { return size; }
 
   ~ArraySlice() { array_reference_ = nullptr; }
 

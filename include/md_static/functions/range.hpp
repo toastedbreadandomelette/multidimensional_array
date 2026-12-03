@@ -7,7 +7,8 @@
 // To do: improve and update since it does not work for all cases
 template <typename T, typename Ts, class T1>
 Array<T> Utils::range(const T start, const T end, const Ts spacing) {
-  usize size = 0, start_value = 0;
+  size_t size = 0;
+  T start_value = 0;
   Ts increment = 1;
 
   if (end < start && spacing > 0) {
@@ -24,7 +25,7 @@ Array<T> Utils::range(const T start, const T end, const Ts spacing) {
     const T max_value = std::max(value, static_cast<decltype(value)>(0));
 
     // Use standard ceil
-    size = static_cast<usize>(std::ceil(max_value));
+    size = static_cast<size_t>(std::ceil(max_value));
     start_value = start;
     increment = 1;
   } else {
@@ -32,19 +33,19 @@ Array<T> Utils::range(const T start, const T end, const Ts spacing) {
     const T max_value = std::max(value, static_cast<f64>(0));
 
     // Use standard ceil
-    size = static_cast<usize>(std::ceil(max_value));
+    size = static_cast<size_t>(std::ceil(max_value));
     start_value = start;
     increment = spacing;
   }
 
   Array<T> result(size);
 
-  auto eval_range_ = [&result](const T init, const usize start, const usize end,
-                               const T incr) {
+  auto eval_range_ = [&result](const T init, const size_t start,
+                               const size_t end, const T incr) {
     T value = init;
-
-    for (usize index = start; index < end; ++index, value += incr) {
+    for (size_t index = start; index < end; ++index, value += incr) {
       result.array_[index] = value;
+      std::cout << value << ' ';
     }
   };
 
@@ -53,24 +54,24 @@ Array<T> Utils::range(const T start, const T end, const Ts spacing) {
     return result;
   }
 
-  const usize block = size / s_thread_count;
+  const size_t block = size / s_thread_count;
   const Ts b_increment = increment * block;
 
   std::vector<std::thread> thread_pool;
   T block_start = start_value;
-  usize index = 0;
+  size_t index = 0;
 
   for (; index < s_thread_count - 1; ++index, block_start += b_increment) {
-    const usize istart = block * index;
-    const usize iend = istart + block;
+    const size_t istart = block * index;
+    const size_t iend = istart + block;
     thread_pool.emplace_back(eval_range_, block_start, istart, iend, increment);
   }
 
-  const usize istart = block * index;
-  const usize iend = size;
+  const size_t istart = block * index;
+  const size_t iend = size;
   thread_pool.emplace_back(eval_range_, block_start, istart, iend, increment);
 
-  for (auto &thread : thread_pool) {
+  for (std::thread &thread : thread_pool) {
     thread.join();
   }
 

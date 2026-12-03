@@ -114,7 +114,7 @@ struct MdArrayManipulate {
   template <typename T3, typename T1, typename T2>
   static Array<T3> linspace(const ArraySlice<T1> &first,
                             const ArraySlice<T2> &other,
-                            const usize           numbers = 50);
+                            const usize numbers = 50);
 
   template <typename T3, typename T1, typename T2>
   static Array<T3> linspace(const Array<T1> &first, const ArraySlice<T2> &other,

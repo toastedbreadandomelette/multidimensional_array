@@ -378,7 +378,8 @@ struct MdArrayUtility {
    * @param power exponent
    * @returns new arrays with value raise to power
    */
-  template <typename T> static Array<T> pow(const Array<T> &values, f64 power);
+  template <typename T>
+  static Array<T> power(const Array<T> &values, double power);
 
   /**
    * @brief compute power of values
@@ -388,7 +389,7 @@ struct MdArrayUtility {
    * @returns new arrays with value raise to power
    */
   template <typename T>
-  static Array<T> pow(const ArraySlice<T> &values, f64 power);
+  static Array<T> power(const ArraySlice<T> &values, double power);
 
   /**
    * @brief compute sine of values, given in radian
