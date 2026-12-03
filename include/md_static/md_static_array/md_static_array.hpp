@@ -158,7 +158,7 @@ public:
     init_array(other.get_size());
     const auto shp = other.get_shape();
     init_shape(shp, other.shp_size);
-    memcpy(array_, other.data(), sizeof(T) * size_);
+    memcpy(array_, other.array_, sizeof(T) * size_);
   }
 
   MdStaticArray(MdStaticArray<T> &&other) {
