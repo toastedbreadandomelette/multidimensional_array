@@ -20,7 +20,7 @@ void display(c64 *value, size_t n) {
 }
 
 int main() {
-  size_t n = 256;
+  size_t n = 2097152;
   Array<double> c({n});
 
   for (size_t index = 0; index < n; ++index) {
@@ -35,6 +35,7 @@ int main() {
 
     std::cout << "FFT duration is " << time.count() << "s\n";
   }
+
   Array<double> x;
   {
     auto start = std::chrono::system_clock::now();
@@ -43,10 +44,7 @@ int main() {
     std::chrono::duration<f64> time = end - start;
 
     std::cout << "IFFT duration is " << time.count() << "s\n";
-
-    // display(f.array_, n);
   }
-  std::cout << x << '\n';
 
   {
     auto start = std::chrono::system_clock::now();

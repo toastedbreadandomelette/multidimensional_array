@@ -77,7 +77,8 @@ __m256d cmul(__m256d a, __m256d b) {
  * of array in consideration (and the resultant) would be `end - start`.
  * @returns void.
  */
-void dft_subarray_double(double *array, c64 *dest, size_t start, size_t end) {
+void dft_subarray_double(const double *array, c64 *dest, size_t start,
+                         size_t end) {
   const size_t n = end - start;
 
   // Initialize 4 acc to zero
@@ -276,7 +277,7 @@ void dft_subarray_double(double *array, c64 *dest, size_t start, size_t end) {
  * of array in consideration (and the resultant) would be `end - start`.
  * @returns void.
  */
-void dft_subarray(c64 *array, c64 *dest, size_t start, size_t end) {
+void dft_subarray(const c64 *array, c64 *dest, size_t start, size_t end) {
   const size_t n = end - start;
 
   // Initialize 4 acc to zero

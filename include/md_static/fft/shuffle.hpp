@@ -41,11 +41,51 @@ constexpr size_t get_shuffled_index(size_t index, size_t trailing_zeroes,
 }
 
 // TODO: Optimize this.
+void bit_reverse_tiled_conj(const c64 *__restrict src, c64 *__restrict dst,
+                            size_t n, size_t log_n) {
+  constexpr size_t B = 6;
+  // Naive when size < 4096
+  if (log_n <= 2 * B) {
+    for (size_t i = 0; i < n; ++i) {
+      dst[i] = c64::conj(src[reverse_word(i, log_n)]);
+    }
+    return;
+  }
+  constexpr size_t TILE = size_t(1) << B;
+  // 65: breaks 1024-byte power-of-2 L1 cache conflicts!
+  constexpr size_t STRIDE = TILE + 1;
+  const size_t mid_bits = log_n - 2 * B;
+  const size_t mid_count = size_t(1) << mid_bits;
+
+  alignas(64) c64 tile[TILE * STRIDE];
+
+  for (size_t m = 0; m < mid_count; ++m) {
+    size_t rev_m = reverse(m, mid_bits);
+
+    for (size_t hi = 0; hi < TILE; ++hi) {
+      size_t rev_hi = reverse(hi, B);
+      size_t src_base = (rev_hi << (mid_bits + B)) | (rev_m << B);
+      for (size_t lo = 0; lo < TILE; ++lo) {
+        tile[lo * STRIDE + hi] = src[src_base | lo];
+      }
+    }
+
+    for (size_t lo = 0; lo < TILE; ++lo) {
+      size_t rev_lo = reverse(lo, B);
+      size_t dst_base = (rev_lo << (mid_bits + B)) | (m << B);
+      for (size_t hi = 0; hi < TILE; ++hi) {
+        dst[dst_base | hi] = c64::conj(tile[lo * STRIDE + hi]);
+      }
+    }
+  }
+}
+
+// TODO: Optimize this.
 template <class T>
 void bit_reverse_tiled(const T *__restrict src, c64 *__restrict dst, size_t n,
                        size_t log_n) {
   constexpr size_t B = 6;
-  // Naive when size < 4096
+  // Naive when size < 4096 or when not power of 2.
   if (log_n <= 2 * B) {
     for (size_t i = 0; i < n; ++i) {
       dst[i] = src[reverse_word(i, log_n)];

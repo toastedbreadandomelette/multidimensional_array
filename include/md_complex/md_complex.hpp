@@ -144,9 +144,15 @@ struct Complex {
     return {rad * ::cos(ang), rad * ::sin(ang)};
   }
 
-  template <typename T1>
+  // Usually, both of them are mostly equal.
+  template <typename T1 = T>
   static inline constexpr Complex<T1> conj(const Complex<T1> &other) {
     return Complex<T1>(other.real, -other.img);
+  }
+
+  // Usually, both of them are mostly equal.
+  static inline constexpr Complex conj(const Complex &other) {
+    return Complex(other.real, -other.img);
   }
 
   inline constexpr f64 sq_abs() const { return real * real + img * img; }
