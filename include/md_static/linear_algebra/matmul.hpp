@@ -1,23 +1,23 @@
 #pragma once
-#ifndef _MAT_MULTIPLY_HPP_
-#define _MAT_MULTIPLY_HPP_
+#ifndef _MATMUL_HPP_
+#define _MATMUL_HPP_
 
-#include "./mat_multiply/c32.hpp"
-#include "./mat_multiply/c32_mt.hpp"
-#include "./mat_multiply/c64.hpp"
-#include "./mat_multiply/c64_mt.hpp"
-#include "./mat_multiply/double.hpp"
-#include "./mat_multiply/double_mt.hpp"
-#include "./mat_multiply/float.hpp"
-#include "./mat_multiply/float_mt.hpp"
+#include "./matmul/c32.hpp"
+#include "./matmul/c32_mt.hpp"
+#include "./matmul/c64.hpp"
+#include "./matmul/c64_mt.hpp"
+#include "./matmul/double.hpp"
+#include "./matmul/double_mt.hpp"
+#include "./matmul/float.hpp"
+#include "./matmul/float_mt.hpp"
 #include "./md_linear_algebra.hpp"
 
 /**
  * @note this is not as fast as MKL libraries but still better
  */
 template <typename T3, typename T1, typename T2>
-Array<T3> Linalg::mat_multiply(const Array<T1> &first, const Array<T2> &other,
-                               const i32 threads) {
+Array<T3> Linalg::matmul(const Array<T1> &first, const Array<T2> &other,
+                         const i32 threads) {
   if (first.get_shape_size() != 2 || other.get_shape_size() != 2) {
     throw std::runtime_error(
         "Matrix dimension do not match for matrix multiplication.");
@@ -34,14 +34,14 @@ Array<T3> Linalg::mat_multiply(const Array<T1> &first, const Array<T2> &other,
 
   usize k_bound = 0, i_bound = 0, j_bound = 0;
 
-  Array<T3> result({fshape0, oshape1}, 0);
-  Array<T2> other_t({oshape1, oshape0}, 0);
+  Array<T3> result(fshape0 * oshape1);
+  Array<T2> other_t(oshape1 * oshape0);
 
-  for (usize i = 0; i < oshape1; ++i) {
-    for (usize j = 0; j < oshape0; ++j) {
-      other_t.array_[i * oshape0 + j] = other.array_[j * oshape1 + i];
-    }
-  }
+  // for (usize i = 0; i < oshape1; ++i) {
+  //   for (usize j = 0; j < oshape0; ++j) {
+  //     other_t.array_[i * oshape0 + j] = other.array_[j * oshape1 + i];
+  //   }
+  // }
 
   constexpr usize block_size = 32;
 
@@ -111,8 +111,10 @@ Array<T3> Linalg::mat_multiply(const Array<T1> &first, const Array<T2> &other,
     if constexpr (std::is_same<T1, f64>::value &&
                   std::is_same<T2, f64>::value &&
                   std::is_same<T3, f64>::value) {
-      mul_st(first.array_, other_t.array_, result.array_, fshape0, fshape1,
-             oshape1);
+      matmul_double(first.array_, other.array_, result.array_, fshape0, fshape1,
+                    oshape1);
+      // mul_st(first.array_, other_t.array_, result.array_, fshape0, fshape1,
+      //        oshape1);
     } else if constexpr (std::is_same<T1, f32>::value &&
                          std::is_same<T2, f32>::value &&
                          std::is_same<T3, f32>::value) {
@@ -157,25 +159,25 @@ Array<T3> Linalg::mat_multiply(const Array<T1> &first, const Array<T2> &other,
 }
 
 template <typename T3, typename T1, typename T2>
-Array<T3> Linalg::mat_multiply(const ArraySlice<T1> &first,
-                               const Array<T2> &other, const i32 threads) {
-  return Linalg::mat_multiply<T3, T1, T2>(
+Array<T3> Linalg::matmul(const ArraySlice<T1> &first, const Array<T2> &other,
+                         const i32 threads) {
+  return Linalg::matmul<T3, T1, T2>(
       Array<T1>(*first.array_reference_, first.offset, first.shp_offset), other,
       threads);
 }
 
 template <typename T3, typename T1, typename T2>
-Array<T3> Linalg::mat_multiply(const Array<T1> &first,
-                               const ArraySlice<T2> &other, const i32 threads) {
-  return Linalg::mat_multiply<T3, T1, T2>(
+Array<T3> Linalg::matmul(const Array<T1> &first, const ArraySlice<T2> &other,
+                         const i32 threads) {
+  return Linalg::matmul<T3, T1, T2>(
       first, Array<T2>(*other.array_reference_, other.offset, other.shp_offset),
       threads);
 }
 
 template <typename T3, typename T1, typename T2>
-Array<T3> Linalg::mat_multiply(const ArraySlice<T1> &first,
-                               const ArraySlice<T2> &other, const i32 threads) {
-  return Linalg::mat_multiply<T3, T1, T2>(
+Array<T3> Linalg::matmul(const ArraySlice<T1> &first,
+                         const ArraySlice<T2> &other, const i32 threads) {
+  return Linalg::matmul<T3, T1, T2>(
       Array<T1>(*first.array_reference_, first.offset, first.shp_offset),
       Array<T2>(*other.array_reference_, other.offset, other.shp_offset),
       threads);
