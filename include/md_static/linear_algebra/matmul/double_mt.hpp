@@ -11,6 +11,117 @@
 #include "../../../utility/simd.hpp"
 #include "../../md_static_array/md_static_array.hpp"
 
+constexpr size_t KERNEL_SIZE = 32;
+constexpr size_t KERNEL_MAT_SIZE = KERNEL_SIZE * KERNEL_SIZE;
+
+/**
+ * @details For now, we consider the size to be 32x32x3.
+ * 32x32 for a, next 32x32 for b and rest for c.
+ * These should reside
+ * Note that the onus of handling correct pointer is left to it's caller or
+ * it's initializer.
+ * @param kernel
+ * @returns nothing, but computes matmul.
+ */
+void kernel32_matmul(double *kernel) {
+  double *a = kernel;
+  double *b = kernel + KERNEL_MAT_SIZE;
+  double *c = kernel + (KERNEL_MAT_SIZE << 1);
+  // Accumulator
+  double buffer[16];
+
+  for (size_t i = 0; i < KERNEL_SIZE; ++i) {
+    for (size_t j = 0; j < KERNEL_SIZE; j += 4) {
+      __m256d acc0 = _mm256_setzero_pd();
+      __m256d acc1 = _mm256_setzero_pd();
+      __m256d acc2 = _mm256_setzero_pd();
+      __m256d acc3 = _mm256_setzero_pd();
+
+      for (size_t k = 0; k < KERNEL_SIZE; k += 4) {
+        __m256d a_vec = _mm256_loadu_pd(a + (i * KERNEL_SIZE + k));
+
+        __m256d b_vec0 = _mm256_loadu_pd(b + (j * KERNEL_SIZE + k));
+        __m256d b_vec1 = _mm256_loadu_pd(b + ((j + 1) * KERNEL_SIZE + k));
+        __m256d b_vec2 = _mm256_loadu_pd(b + ((j + 2) * KERNEL_SIZE + k));
+        __m256d b_vec3 = _mm256_loadu_pd(b + ((j + 3) * KERNEL_SIZE + k));
+        // Perform a * b + c
+        acc0 = _mm256_fmadd_pd(a_vec, b_vec0, acc0);
+        acc1 = _mm256_fmadd_pd(a_vec, b_vec1, acc1);
+        acc2 = _mm256_fmadd_pd(a_vec, b_vec2, acc2);
+        acc3 = _mm256_fmadd_pd(a_vec, b_vec3, acc3);
+      }
+      _mm256_storeu_pd(buffer, acc0);
+      _mm256_storeu_pd(buffer + 4, acc1);
+      _mm256_storeu_pd(buffer + 8, acc2);
+      _mm256_storeu_pd(buffer + 12, acc3);
+
+      auto result0 = buffer[0] + buffer[1] + buffer[2] + buffer[3];
+      auto result1 = buffer[4] + buffer[5] + buffer[6] + buffer[7];
+      auto result2 = buffer[8] + buffer[9] + buffer[10] + buffer[11];
+      auto result3 = buffer[12] + buffer[13] + buffer[14] + buffer[15];
+
+      c[i * KERNEL_SIZE + j] += result0;
+      c[i * KERNEL_SIZE + j + 1] += result1;
+      c[i * KERNEL_SIZE + j + 2] += result2;
+      c[i * KERNEL_SIZE + j + 3] += result3;
+    }
+  }
+}
+
+/**
+ * Kernel multiplication.
+ *
+ * Instead of using existing array, we allow cache misses while copying into
+ * smaller blocks.
+ * These are theoretical computations.
+ * Current Approach
+ * Reads: (32*1)*(128)*(128)=
+ * Newer Approach
+ * Consider 32x32x3 array that computes matmul:
+ * Reads L2 (32*4ns)for a + (32*4ns) for b
+ * L1 cache: (32*32*32)*1ns ~ 32768ns.
+ * Writes: L2 (0 or L3) for writes (32*10ns)
+ *
+ * We'll go with kernel multiplication here.
+ * Output: This is worse than intended though.
+ */
+void matmul_double(const double *a, const double *bt, double *c, const size_t m,
+                   const size_t n, const size_t p) {
+  // Currently testing this with size that are divisible by 32.
+  double *kernel = (double *)malloc(KERNEL_MAT_SIZE * 3 * sizeof(double));
+  double *a_kernel = kernel;
+  double *b_kernel = kernel + KERNEL_MAT_SIZE;
+  double *c_kernel = kernel + (KERNEL_MAT_SIZE << 1);
+
+  for (size_t block_i = 0; block_i < m; block_i += KERNEL_SIZE) {
+    for (size_t block_j = 0; block_j < p; block_j += KERNEL_SIZE) {
+      // memcpy KERNEL_SIZE c
+      for (size_t i = 0; i < KERNEL_SIZE; ++i) {
+        memcpy(c_kernel + KERNEL_SIZE * i, c + ((block_i + i) * p + block_j),
+               KERNEL_SIZE * sizeof(double));
+      }
+
+      for (size_t block_k = 0; block_k < n; block_k += KERNEL_SIZE) {
+        // memcpy KERNEL_SIZE a and bt
+        for (size_t i = 0; i < KERNEL_SIZE; ++i) {
+          memcpy(a_kernel + KERNEL_SIZE * i, a + ((block_i + i) * n + block_k),
+                 KERNEL_SIZE * sizeof(double));
+          memcpy(b_kernel + KERNEL_SIZE * i, bt + ((block_j + i) * n + block_k),
+                 KERNEL_SIZE * sizeof(double));
+        }
+        kernel32_matmul(kernel);
+      }
+
+      for (size_t i = 0; i < KERNEL_SIZE; ++i) {
+        memcpy(c + ((block_i + i) * p + block_j), c_kernel + KERNEL_SIZE * i,
+               KERNEL_SIZE * sizeof(double));
+      }
+    }
+  }
+
+  free(kernel);
+}
+
 void mul_mt_internal_f64(f64 *a, f64 *tb, f64 *c, i32 m, i32 n, i32 p,
                          i32 start_row, i32 end_row) {
   constexpr size_t block_size = 64;
@@ -54,8 +165,7 @@ void mul_mt_internal_f64(f64 *a, f64 *tb, f64 *c, i32 m, i32 n, i32 p,
           f64x4 acc33 = f64x4::def();
 
           // Loop over second axis of A and first axis of B
-          // Processing 4 values at a time, loop unrolled by 4,
-          // we get
+          // Processing 4 values at a time, loop unrolled by 4
           for (size_t k = 0; k < n - remainder_vec; k += 16) {
             auto bvec00 = f64x4(tb + (j * n + k));
             auto bvec01 = f64x4(tb + (j * n + k + 4));

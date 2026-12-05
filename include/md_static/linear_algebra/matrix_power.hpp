@@ -3,7 +3,7 @@
 #define _MATRIX_POWER_HPP_
 
 #include "./identity.hpp"
-#include "./mat_multiply.hpp"
+#include "./matmul.hpp"
 #include "./md_linear_algebra.hpp"
 
 // Find a clever way to create a space for matrix multiplication.
@@ -26,10 +26,10 @@ Array<T> Linalg::matrix_power(const Array<T> &matrix, usize power) {
 
   while (power > 0) {
     if (power & 1) {
-      result = Linalg::mat_multiply<T, T, T>(result, omat);
+      result = Linalg::matmul<T, T, T>(result, omat);
     }
 
-    omat = Linalg::mat_multiply<T, T, T>(omat, omat);
+    omat = Linalg::matmul<T, T, T>(omat, omat);
     power >>= 1;
   }
 

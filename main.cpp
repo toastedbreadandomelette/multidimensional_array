@@ -19,7 +19,7 @@ void display(c64 *value, size_t n) {
   std::cout << '\n';
 }
 
-int main() {
+void running_fft() {
   size_t n = 2097152;
   Array<double> c({n});
 
@@ -54,6 +54,33 @@ int main() {
 
     std::cout << "Power duration is " << time.count() << "s\n";
   }
+}
 
+void running_matmul() {
+  size_t n = 1024;
+  Array<double> c({n, n}, 0);
+  Array<double> d({n, n}, 0);
+
+  for (size_t i = 0; i < n; ++i) {
+    for (size_t j = 0; j < n; ++j) {
+      c.array_[i * n + j] = (i + j) / 10;
+      d.array_[i * n + j] = (i + j) / 20;
+    }
+  }
+
+  Array<double> f;
+  {
+    auto start = std::chrono::system_clock::now();
+    f = Linalg::matmul<double>(c, d, 1);
+    auto end = std::chrono::system_clock::now();
+    std::chrono::duration<f64> time = end - start;
+
+    std::cout << "Matmul duration is " << time.count() << "s\n";
+    std::cout << ((2.0 * n * n * n) / time.count()) / 1e9 << "GFLOPS\n";
+  }
+}
+
+int main() {
+  running_matmul();
   return 0;
 }

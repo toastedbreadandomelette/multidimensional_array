@@ -38,7 +38,7 @@ template <typename T> void reverse(T *start, T *end) {
 template <typename T> void q_sort(T *start, T *end) {}
 
 /**
- * @details An attempt to write custom sorting algorithm. TBD.
+ * @details An attempt to write custom sorting algorithm.
  */
 template <typename T, typename Fn = bool (*)(T, T)>
 void sort(T *start, T *end, const Fn cmp = compare<T>) {}
