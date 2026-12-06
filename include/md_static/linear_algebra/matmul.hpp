@@ -34,7 +34,7 @@ Array<T3> Linalg::matmul(const Array<T1> &first, const Array<T2> &other,
 
   usize k_bound = 0, i_bound = 0, j_bound = 0;
 
-  Array<T3> result(fshape0 * oshape1);
+  Array<T3> result({fshape0, oshape1}, 0);
   Array<T2> other_t(oshape1 * oshape0);
 
   // for (usize i = 0; i < oshape1; ++i) {

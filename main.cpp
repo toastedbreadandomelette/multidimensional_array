@@ -69,6 +69,7 @@ void running_matmul() {
   }
 
   Array<double> f;
+  Array<double> g({n, n}, 0);
   {
     auto start = std::chrono::system_clock::now();
     f = Linalg::matmul<double>(c, d, 1);
@@ -77,6 +78,32 @@ void running_matmul() {
 
     std::cout << "Matmul duration is " << time.count() << "s\n";
     std::cout << ((2.0 * n * n * n) / time.count()) / 1e9 << "GFLOPS\n";
+  }
+
+  {
+    auto start = std::chrono::system_clock::now();
+    matmul_naive(c.array_, d.array_, g.array_, n, n, n);
+    auto end = std::chrono::system_clock::now();
+    std::chrono::duration<f64> time = end - start;
+
+    std::cout << "Matmul naive duration is " << time.count() << "s\n";
+    std::cout << ((2.0 * n * n * n) / time.count()) / 1e9 << "GFLOPS\n";
+  }
+  constexpr double rel_tol = 1e-6;
+  constexpr double abs_tol = 1e-12;
+
+  for (size_t i = 0; i < n * n; ++i) {
+    double a = f.array_[i];
+    double b = g.array_[i];
+    double diff = std::fabs(a - b);
+    double max_val = std::max(std::fabs(a), std::fabs(b));
+
+    // Passes if difference is tiny (near zero) OR within relative tolerance
+    if (diff > abs_tol && (diff / max_val) > rel_tol) {
+      std::cout << "Mismatch at index " << i << ": " << a << " vs " << b
+                << "\n";
+      break; // Usually better to stop on first error for large matrices
+    }
   }
 }
 
