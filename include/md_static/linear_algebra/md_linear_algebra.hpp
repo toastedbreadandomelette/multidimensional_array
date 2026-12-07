@@ -542,8 +542,8 @@ struct MdLinearAlgebra {
    * other
    */
   template <typename T3, typename T1, typename T2>
-  static Array<T3> mat_multiply(const Array<T1> &first, const Array<T2> &other,
-                                const i32 threads = -1);
+  static Array<T3> matmul(const Array<T1> &first, const Array<T2> &other,
+                          const i32 threads = -1);
 
   /**
    * @brief Multiply two matrices
@@ -561,8 +561,8 @@ struct MdLinearAlgebra {
    * other
    */
   template <typename T3, typename T1, typename T2>
-  static Array<T3> mat_multiply(const ArraySlice<T1> &first,
-                                const Array<T2> &other, const i32 threads = -1);
+  static Array<T3> matmul(const ArraySlice<T1> &first, const Array<T2> &other,
+                          const i32 threads = -1);
 
   /**
    * @brief Multiply two matrices
@@ -580,9 +580,8 @@ struct MdLinearAlgebra {
    * other
    */
   template <typename T3, typename T1, typename T2>
-  static Array<T3> mat_multiply(const Array<T1> &first,
-                                const ArraySlice<T2> &other,
-                                const i32 threads = -1);
+  static Array<T3> matmul(const Array<T1> &first, const ArraySlice<T2> &other,
+                          const i32 threads = -1);
 
   /**
    * @brief Multiply two matrices
@@ -600,9 +599,8 @@ struct MdLinearAlgebra {
    * other
    */
   template <typename T3, typename T1, typename T2>
-  static Array<T3> mat_multiply(const ArraySlice<T1> &first,
-                                const ArraySlice<T2> &other,
-                                const i32 threads = -1);
+  static Array<T3> matmul(const ArraySlice<T1> &first,
+                          const ArraySlice<T2> &other, const i32 threads = -1);
 
   /**
    * @brief Multiply two matrices

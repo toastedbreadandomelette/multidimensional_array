@@ -40,7 +40,7 @@ Array<T3> Linalg::vdot(const Array<Complex<T1>> &first, const Array<T2> &other,
   // axis of other
   if (other.get_shape_size() >= 2 && first.get_shape_size() >= 2) {
     if (other.get_shape_size() == 2 && first.get_shape_size() == 2) {
-      return Linalg::mat_multiply<T3, Complex<T1>, T2>(
+      return Linalg::matmul<T3, Complex<T1>, T2>(
           Utils::map<Complex<T1>>(first,
                                   [](const Complex<T1> &__value) {
                                     return Complex<T1>::conj(__value);

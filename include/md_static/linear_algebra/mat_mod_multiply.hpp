@@ -160,7 +160,7 @@ template <typename T3, typename T1, typename T2, class T>
 Array<T3> Linalg::mat_mod_multiply(const ArraySlice<T1> &first,
                                    const Array<T2> &other, const usize mod,
                                    const usize threads) {
-  return Linalg::mat_multiply<T3, T1, T2>(
+  return Linalg::matmul<T3, T1, T2>(
       Array<T1>(*first.array_reference_, first.offset, first.shp_offset), other,
       threads);
 }
@@ -169,7 +169,7 @@ template <typename T3, typename T1, typename T2, class T>
 Array<T3> Linalg::mat_mod_multiply(const Array<T1> &first,
                                    const ArraySlice<T2> &other, const usize mod,
                                    const usize threads) {
-  return Linalg::mat_multiply<T3, T1, T2>(
+  return Linalg::matmul<T3, T1, T2>(
       first, Array<T2>(*other.array_reference_, other.offset, other.shp_offset),
       threads);
 }
@@ -178,7 +178,7 @@ template <typename T3, typename T1, typename T2, class T>
 Array<T3> Linalg::mat_mod_multiply(const ArraySlice<T1> &first,
                                    const ArraySlice<T2> &other, const usize mod,
                                    const usize threads) {
-  return Linalg::mat_multiply<T3, T1, T2>(
+  return Linalg::matmul<T3, T1, T2>(
       Array<T1>(*first.array_reference_, first.offset, first.shp_offset),
       Array<T2>(*other.array_reference_, other.offset, other.shp_offset),
       threads);

@@ -5,12 +5,11 @@ CMakeCache.txt
 Makefile
 *sample.cpp
 *sample.py
-*test.cpp
 *test.py
 *sam.py
 *sam.cpp
 out*.txt
-test*
+playgr/
 Testing/
 
 .vscode/

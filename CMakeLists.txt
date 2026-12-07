@@ -10,5 +10,6 @@ enable_testing()
 add_subdirectory(tests/md_static)
 add_subdirectory(tests/md_complex)
 add_subdirectory(tests/functions)
+add_subdirectory(tests/linalg)
 
 add_executable(nd_array ${SOURCES})

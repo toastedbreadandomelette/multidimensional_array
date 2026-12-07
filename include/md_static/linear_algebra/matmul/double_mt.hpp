@@ -54,8 +54,7 @@ void mul_mt_internal_f64(f64 *a, f64 *tb, f64 *c, i32 m, i32 n, i32 p,
           f64x4 acc33 = f64x4::def();
 
           // Loop over second axis of A and first axis of B
-          // Processing 4 values at a time, loop unrolled by 4,
-          // we get
+          // Processing 4 values at a time, loop unrolled by 4
           for (size_t k = 0; k < n - remainder_vec; k += 16) {
             auto bvec00 = f64x4(tb + (j * n + k));
             auto bvec01 = f64x4(tb + (j * n + k + 4));

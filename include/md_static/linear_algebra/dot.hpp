@@ -2,7 +2,7 @@
 #ifndef _DOT_HPP_
 #define _DOT_HPP_
 
-#include "./mat_multiply.hpp"
+#include "./matmul.hpp"
 #include "./md_linear_algebra.hpp"
 
 template <typename T3, typename T1, typename T2>
@@ -16,7 +16,7 @@ Array<T3> Linalg::dot(const Array<T1> &first, const Array<T2> &other,
 
   if (other_shape >= 2 && first_shape >= 2) {
     if (other_shape == 2 && first_shape == 2) {
-      return Linalg::mat_multiply<T1, T2, T3>(first, other, thread_count);
+      return Linalg::matmul<T1, T2, T3>(first, other, thread_count);
     }
 
     if (first.shape[first_shape - 1] != other.shape[other_shape - 2]) {
