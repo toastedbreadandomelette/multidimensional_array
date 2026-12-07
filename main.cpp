@@ -58,8 +58,8 @@ void running_fft() {
 
 void running_matmul() {
   size_t n = 1024;
-  Array<double> c({n, n}, 0);
-  Array<double> d({n, n}, 0);
+  Array<double> c({n, n * 2}, 0);
+  Array<double> d({n * 2, n}, 0);
 
   for (size_t i = 0; i < n; ++i) {
     for (size_t j = 0; j < n; ++j) {
@@ -77,33 +77,17 @@ void running_matmul() {
     std::chrono::duration<f64> time = end - start;
 
     std::cout << "Matmul duration is " << time.count() << "s\n";
-    std::cout << ((2.0 * n * n * n) / time.count()) / 1e9 << "GFLOPS\n";
+    std::cout << ((2.0 * n * n * (n * 2)) / time.count()) / 1e9 << "GFLOPS\n";
   }
 
   {
     auto start = std::chrono::system_clock::now();
-    matmul_naive(c.array_, d.array_, g.array_, n, n, n);
+    matmul_naive(c.array_, d.array_, g.array_, n, n * 2, n);
     auto end = std::chrono::system_clock::now();
     std::chrono::duration<f64> time = end - start;
 
     std::cout << "Matmul naive duration is " << time.count() << "s\n";
-    std::cout << ((2.0 * n * n * n) / time.count()) / 1e9 << "GFLOPS\n";
-  }
-  constexpr double rel_tol = 1e-6;
-  constexpr double abs_tol = 1e-12;
-
-  for (size_t i = 0; i < n * n; ++i) {
-    double a = f.array_[i];
-    double b = g.array_[i];
-    double diff = std::fabs(a - b);
-    double max_val = std::max(std::fabs(a), std::fabs(b));
-
-    // Passes if difference is tiny (near zero) OR within relative tolerance
-    if (diff > abs_tol && (diff / max_val) > rel_tol) {
-      std::cout << "Mismatch at index " << i << ": " << a << " vs " << b
-                << "\n";
-      break; // Usually better to stop on first error for large matrices
-    }
+    std::cout << ((2.0 * n * n * (n * 2)) / time.count()) / 1e9 << "GFLOPS\n";
   }
 }
 

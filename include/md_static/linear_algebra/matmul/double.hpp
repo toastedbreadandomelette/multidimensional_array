@@ -346,8 +346,6 @@ void matmul_double(double *a, double *b, double *c, const size_t m,
           c[(i + 1) * p + j] += a[(i + 1) * n + k] * b[k * p + j];
           c[(i + 2) * p + j] += a[(i + 2) * n + k] * b[k * p + j];
           c[(i + 3) * p + j] += a[(i + 3) * n + k] * b[k * p + j];
-          // c[(i + 4) * p + j] += a[(i + 4) * n + k] * b[k * p + j];
-          // c[(i + 5) * p + j] += a[(i + 5) * n + k] * b[k * p + j];
         }
       }
     }
@@ -370,16 +368,6 @@ void matmul_double(double *a, double *b, double *c, const size_t m,
         mul_3x8(a, b, c, m, n, p, i, j, kstart, kend);
       }
       break;
-    // case 4:
-    //   for (; j < p - j_stride_rem; j += JSTRIDE) {
-    //     mul_4x8(a, b, c, m, n, p, i, j, kstart, kend);
-    //   }
-    //   break;
-    // case 5:
-    //   for (; j < p - j_stride_rem; j += JSTRIDE) {
-    //     mul_5x8(a, b, c, m, n, p, i, j, kstart, kend);
-    //   }
-    //   break;
     default:
       break;
     }
@@ -405,7 +393,7 @@ void matmul_naive(double *a, double *b, double *c, const size_t m,
   for (size_t i = 0; i < m; ++i) {
     for (size_t k = 0; k < n; ++k) {
       for (size_t j = 0; j < p; ++j) {
-        c[i * n + j] += a[i * n + k] * b[k * n + j];
+        c[i * p + j] += a[i * n + k] * b[k * p + j];
       }
     }
   }
