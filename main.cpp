@@ -57,19 +57,26 @@ void running_fft() {
 }
 
 void running_matmul() {
-  size_t n = 1024;
-  Array<double> c({n, n * 2}, 0);
-  Array<double> d({n * 2, n}, 0);
+  size_t m = 4096;
+  size_t n = 4096;
+  size_t p = 4096;
+  Array<double> c({m, n}, 0);
+  Array<double> d({n, p}, 0);
 
-  for (size_t i = 0; i < n; ++i) {
+  for (size_t i = 0; i < m; ++i) {
     for (size_t j = 0; j < n; ++j) {
       c.array_[i * n + j] = (i + j) / 10;
-      d.array_[i * n + j] = (i + j) / 20;
+    }
+  }
+
+  for (size_t i = 0; i < n; ++i) {
+    for (size_t j = 0; j < p; ++j) {
+      d.array_[i * p + j] = (i + j) / 20;
     }
   }
 
   Array<double> f;
-  Array<double> g({n, n}, 0);
+  Array<double> g({m, p}, 0);
   {
     auto start = std::chrono::system_clock::now();
     f = Linalg::matmul<double>(c, d, 1);
@@ -77,17 +84,17 @@ void running_matmul() {
     std::chrono::duration<f64> time = end - start;
 
     std::cout << "Matmul duration is " << time.count() << "s\n";
-    std::cout << ((2.0 * n * n * (n * 2)) / time.count()) / 1e9 << "GFLOPS\n";
+    std::cout << ((2.0 * m * n * p) / time.count()) / 1e9 << "GFLOPS\n";
   }
 
   {
     auto start = std::chrono::system_clock::now();
-    matmul_naive(c.array_, d.array_, g.array_, n, n * 2, n);
+    matmul_naive(c.array_, d.array_, g.array_, m, n, p);
     auto end = std::chrono::system_clock::now();
     std::chrono::duration<f64> time = end - start;
 
     std::cout << "Matmul naive duration is " << time.count() << "s\n";
-    std::cout << ((2.0 * n * n * (n * 2)) / time.count()) / 1e9 << "GFLOPS\n";
+    std::cout << ((2.0 * m * n * p) / time.count()) / 1e9 << "GFLOPS\n";
   }
 }
 
